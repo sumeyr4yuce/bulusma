@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katıl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e3262f;--ink:#141414;--mute:#5b5b5b;--line:#e6e2da;--card:#f7f4ee;--sun:#ffcf3f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Archivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+header{background:var(--red);color:#fff;padding:22px 20px 20px}
+header h1{margin:0;font-size:26px;line-height:1.1;font-weight:800}
+main{max-width:560px;margin:0 auto;padding:22px 18px 40px}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:800}
+.muted{color:var(--mute)}
+label.ad{font-weight:800;display:block;margin:0 0 8px;font-size:19px}
+input[type=text]{width:100%;font:18px Archivo,sans-serif;padding:14px 16px;border:2px solid var(--line);border-radius:14px;outline:none}
+input[type=text]:focus{border-color:var(--ink)}
+.alanlar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 18px}
+.alan{border:2px solid var(--line);background:#fff;border-radius:14px;min-height:62px;padding:10px 12px;font:700 16px/1.2 Archivo,sans-serif;color:var(--ink);text-align:left;cursor:pointer}
+.alan[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.alan:disabled{opacity:.35}
+.sayac{font-weight:700;margin:22px 0 0}
+.btn{width:100%;min-height:58px;border:0;border-radius:14px;background:var(--red);color:#fff;font:800 19px Archivo,sans-serif;cursor:pointer}
+.btn:disabled{background:#d9d4cb;color:#8b867e}
+.err{color:var(--red);font-weight:700;min-height:1.4em;margin:10px 0 0}
+.kutu{background:var(--card);border-radius:18px;padding:24px 20px;text-align:center}
+.nokta{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin:0 3px;animation:z 1.2s infinite}
+.nokta:nth-child(2){animation-delay:.2s}.nokta:nth-child(3){animation-delay:.4s}
+@keyframes z{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.cips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.cips span{background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px}
+.no{width:min(62vw,240px);aspect-ratio:1;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;margin:8px auto 14px;font-weight:800;font-size:min(34vw,130px);line-height:1;animation:p .5s ease-out}
+@keyframes p{from{transform:scale(.6);opacity:0}}
+.tema{font-size:22px;font-weight:800;margin:0}
+.uyeler{list-style:none;padding:0;margin:18px 0 0;text-align:left}
+.uyeler li{padding:10px 4px;border-bottom:1px solid var(--line);font-weight:500}
+.uyeler li.ben{font-weight:800;background:var(--sun);border-radius:8px;padding-inline:10px}
+textarea{width:100%;font:17px/1.4 Archivo,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:14px;min-height:84px;resize:vertical;outline:none}
+textarea:focus{border-color:var(--ink)}
+#soru-kutu{margin-top:22px;background:var(--card);border-radius:18px;padding:18px}
+#soru-kutu h3{margin:0 0 8px;font-size:19px;font-weight:800}
+.btn2{margin-top:10px;width:100%;min-height:50px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:800 17px Archivo,sans-serif;cursor:pointer}
+.btn2:disabled{opacity:.4}
+.ok{color:#13800e;font-weight:700;min-height:1.4em;margin:8px 0 0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><h1 id="baslik">Gençlik Meclisi Buluşması</h1></header>
+<main>
+  <section id="s-yukle" class="kutu"><span class="nokta"></span><span class="nokta"></span><span class="nokta"></span><p class="muted">Bağlanıyor…</p></section>
+
+  <section id="s-kapali" class="kutu" hidden><h2>Kayıt henüz açılmadı</h2><p class="muted">Birazdan bu sayfa kendiliğinden açılacak.</p></section>
+
+  <form id="s-form" hidden autocomplete="off">
+    <label class="ad" for="ad">Adın Soyadın</label>
+    <input type="text" id="ad" maxlength="60" placeholder="Örn. Ayşe Yılmaz" autocapitalize="words" enterkeyhint="next">
+    <label class="ad" for="tel" style="margin-top:16px">Telefon numaran</label>
+    <input type="tel" id="tel" maxlength="16" placeholder="05xx xxx xx xx" inputmode="tel" autocomplete="tel" enterkeyhint="done">
+    <p class="muted" style="font-size:14px;margin:6px 0 0">Numaran yalnızca organizasyon ekibiyle paylaşılır, diğer katılımcılar görmez.</p>
+    <p class="sayac" id="sayac"></p>
+    <div class="alanlar" id="alanlar"></div>
+    <label class="ad" for="f-soru">Sormak istediğin bir soru var mı? <span class="muted" style="font-weight:500;font-size:15px">(isteğe bağlı)</span></label>
+    <textarea id="f-soru" maxlength="300" placeholder="Sorunu yaz, sahnede okunabilir."></textarea>
+    <div style="height:16px"></div>
+    <button class="btn" id="katil" type="submit" disabled>Katıl</button>
+    <p class="err" id="err"></p>
+  </form>
+
+  <section id="s-bekle" class="kutu" hidden>
+    <h2 id="b-baslik">Kaydın alındı!</h2>
+    <p class="muted" id="b-metin">Gruplar açıklanınca numaran burada görünecek. Sayfayı kapatsan da QR'ı tekrar okutman yeterli.</p>
+    <span class="nokta"></span><span class="nokta"></span><span class="nokta"></span>
+    <div class="cips" id="b-cips"></div>
+  </section>
+
+  <section id="s-grup" hidden style="text-align:center">
+    <p class="muted" style="margin:0;font-weight:700">Grubun</p>
+    <div class="no" id="g-no"></div>
+    <p class="tema" id="g-tema"></p>
+    <p class="muted" id="g-not"></p>
+    <ul class="uyeler" id="g-uyeler"></ul>
+  </section>
+  <section id="soru-kutu" hidden>
+    <h3>Soru sor</h3>
+    <textarea id="soru" maxlength="300" placeholder="Aklına bir soru mu geldi? Yaz, ekibe anında ulaşsın."></textarea>
+    <button class="btn2" id="soru-gonder" type="button" disabled>Gönder</button>
+    <p class="ok" id="soru-msg"></p>
+  </section>
+</main>
+
+<script src="ayarlar.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, addDoc, collection, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const A = window.AYAR, $ = s => document.querySelector(s);
+const db = getFirestore(initializeApp(A.firebase));
+const KEY = "gm-kayit";
+let kayit = null, durum = null, secili = [];
+try { kayit = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+const kaydet = v => { kayit = v; try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (e) {} };
+
+$("#baslik").textContent = A.baslik;
+document.title = A.baslik;
+const goster = id => {
+  document.querySelectorAll("main>section:not(#soru-kutu),main>form").forEach(s => s.hidden = s.id !== id);
+  $("#soru-kutu").hidden = !(id === "s-bekle" || id === "s-grup");
+};
+
+/* ---- Form ---- */
+const kutu = $("#alanlar");
+A.alanlar.forEach(a => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "alan"; b.textContent = a; b.setAttribute("aria-pressed", "false");
+  b.onclick = () => {
+    secili = secili.includes(a) ? secili.filter(x => x !== a) : [...secili, a];
+    formGuncelle();
+  };
+  kutu.appendChild(b);
+});
+function formGuncelle() {
+  const dolu = secili.length >= A.maxSecim;
+  kutu.querySelectorAll(".alan").forEach(b => {
+    const on = secili.includes(b.textContent);
+    b.setAttribute("aria-pressed", on); b.disabled = dolu && !on;
+  });
+  const n = secili.length;
+  $("#sayac").textContent = n < A.minSecim
+    ? `İlgi alanlarından ${A.minSecim}–${A.maxSecim} tane seç (${n} seçildi)`
+    : `${n} alan seçildi${n < A.maxSecim ? ", istersen bir tane daha seçebilirsin" : ""}`;
+  $("#katil").disabled = $("#ad").value.trim().length < 2 || !telefon() || n < A.minSecim;
+}
+// 5xx xxx xx xx biçiminde 10 haneli cep numarası; başında 0 veya +90 olabilir
+function telefon() {
+  let d = $("#tel").value.replace(/\D/g, "");
+  if (d.startsWith("90") && d.length === 12) d = d.slice(2);
+  if (d.startsWith("0") && d.length === 11) d = d.slice(1);
+  return /^5\d{9}$/.test(d) ? "0" + d.slice(0, 3) + " " + d.slice(3, 6) + " " + d.slice(6, 8) + " " + d.slice(8) : "";
+}
+$("#ad").addEventListener("input", formGuncelle);
+$("#tel").addEventListener("input", () => {
+  formGuncelle();
+  const ham = $("#tel").value.replace(/\D/g, "");
+  $("#err").textContent = ham.length >= 10 && !telefon() ? "Telefon numarasını 05xx xxx xx xx şeklinde yaz." : "";
+});
+formGuncelle();
+
+$("#s-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  if ($("#katil").disabled || !durum) return;
+  const ad = $("#ad").value.trim().replace(/\s+/g, " ");
+  const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).slice(0, 36);
+  $("#katil").disabled = true; $("#katil").textContent = "Gönderiliyor…"; $("#err").textContent = "";
+  try {
+    await setDoc(doc(db, "katilimcilar", id), { ad, telefon: telefon(), alanlar: secili, oturum: durum.oturum, zaman: serverTimestamp() });
+    kaydet({ id, ad, alanlar: secili, oturum: durum.oturum });
+    const fs = $("#f-soru").value.trim();
+    if (fs) { try { await soruYolla(fs); $("#f-soru").value = ""; $("#soru-msg").textContent = "Sorun da iletildi ✓"; } catch (e) { console.error(e); } }
+    ciz();
+  } catch (err) {
+    $("#err").textContent = "Gönderilemedi. İnternetini kontrol edip tekrar dene.";
+    console.error(err);
+  } finally { $("#katil").textContent = "Katıl"; formGuncelle(); }
+});
+
+/* ---- Soru ---- */
+let sonSoru = 0;
+const soruYolla = metin => addDoc(collection(db, "sorular"),
+  { metin: metin.slice(0, 300), ad: kayit ? kayit.ad : "", oturum: durum.oturum, cevaplandi: false, zaman: serverTimestamp() });
+$("#soru").addEventListener("input", () => { $("#soru-gonder").disabled = $("#soru").value.trim().length < 3; $("#soru-msg").textContent = ""; });
+$("#soru-gonder").onclick = async () => {
+  const m = $("#soru").value.trim(); if (m.length < 3 || !durum) return;
+  const kalan = Math.ceil((sonSoru + 15000 - Date.now()) / 1000);
+  if (kalan > 0) { $("#soru-msg").textContent = `Yeni soru için ${kalan} saniye bekle.`; return; }
+  $("#soru-gonder").disabled = true;
+  try { await soruYolla(m); sonSoru = Date.now(); $("#soru").value = ""; $("#soru-msg").textContent = "Sorun iletildi ✓ İstersen bir tane daha yazabilirsin."; }
+  catch (e) { console.error(e); $("#soru-msg").textContent = "Gönderilemedi, tekrar dene."; $("#soru-gonder").disabled = false; }
+};
+
+/* ---- Durum ---- */
+function ciz() {
+  if (!durum) { goster("s-kapali"); return; }
+  if (kayit && kayit.oturum !== durum.oturum) kaydet(null); // yönetici sıfırladıysa
+  if (!kayit) { goster("s-form"); return; }
+  const no = durum.asama === "gruplandi" && durum.atama ? durum.atama[kayit.id] : null;
+  const g = no && (durum.gruplar || []).find(x => x.no === no);
+  if (g) {
+    $("#g-no").textContent = no;
+    $("#g-tema").textContent = g.tema;
+    $("#g-not").textContent = A.bulusmaNotu;
+    const ul = $("#g-uyeler"); ul.innerHTML = "";
+    let benimki = false;
+    g.uyeler.forEach(ad => {
+      const li = document.createElement("li"); li.textContent = ad;
+      if (!benimki && ad === kayit.ad) { li.className = "ben"; benimki = true; }
+      ul.appendChild(li);
+    });
+    goster("s-grup"); return;
+  }
+  $("#b-baslik").textContent = `Kaydın alındı, ${kayit.ad.split(" ")[0]}!`;
+  $("#b-metin").textContent = durum.asama === "gruplandi"
+    ? "Grubun birkaç saniye içinde belirleniyor…"
+    : "Gruplar açıklanınca numaran burada görünecek. Sayfayı kapatsan da QR'ı tekrar okutman yeterli.";
+  const c = $("#b-cips"); c.innerHTML = "";
+  kayit.alanlar.forEach(a => { const s = document.createElement("span"); s.textContent = a; c.appendChild(s); });
+  goster("s-bekle");
+}
+
+onSnapshot(doc(db, "durum", "ana"),
+  snap => { durum = snap.exists() ? snap.data() : null; ciz(); },
+  err => { console.error(err); $("#s-yukle p").textContent = "Bağlantı kurulamadı. Sayfayı yenile."; });
+</script>
+</body>
+</html>
