@@ -104,7 +104,7 @@
     if (!s.length) return { tema: 'Karışık', ortak: 0 };
     const n = alanListesi.length;
     const sec = s.filter(x => x[1] >= n / 2).slice(0, 2);
-    return { tema: (sec.length ? sec : [s[0]]).map(x => x[0]).join(' & '), ortak: s[0][1], enCok: s[0][0] };
+    return { tema: (sec.length ? sec : [s[0]]).map(x => x[0]).join(' · '), ortak: s[0][1], enCok: s[0][0] };
   }
 
   // Geç gelen kişi için en uygun grup (indeks). grupAlanlari: her grubun üyelerinin alan listeleri

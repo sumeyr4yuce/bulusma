@@ -38,7 +38,7 @@ input{font:16px Archivo,sans-serif;padding:12px 14px;border:2px solid var(--line
 .kart{background:var(--card);border-radius:16px;padding:14px 16px;border:2px solid transparent}
 .kart.dim{opacity:.25}.kart.hit{border-color:var(--blue)}
 .kh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-bottom:6px}
-.no{font-size:48px;font-weight:800;color:var(--red);line-height:1}
+.no{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;background:var(--red);line-height:1}
 .tema{font-weight:800;font-size:17px;line-height:1.15}
 .kart ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .kart li{padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -74,7 +74,7 @@ body.proj #yoklama{display:none}
 #qr p{margin:0;font-size:clamp(16px,2.4vh,26px);font-weight:700;word-break:break-all}
 body.proj header,body.proj .ust,body.proj .kontrol,body.proj .tehlike{display:none}
 body.proj .cards{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-body.proj .kart li{font-size:18px}body.proj .no{font-size:60px}
+body.proj .kart li{font-size:18px}body.proj .no{width:80px;height:80px;font-size:40px}
 #proj-cik{display:none;position:fixed;right:12px;bottom:12px}
 body.proj #proj-cik{display:block}
 [hidden]{display:none!important}
@@ -255,7 +255,7 @@ async function gecGelenler() {
     if (!g) {
       const grupAlanlari = gruplar.map(x => [...new Set(x.ids)].map(id => alanlarById.get(id)).filter(Boolean));
       const i = Gruplama.yerlestir(grupAlanlari, k.alanlar);
-      if (i < 0) { g = { no: gruplar.length + 1, tema: k.alanlar.join(" & "), uyeler: [], ids: [] }; gruplar.push(g); }
+      if (i < 0) { g = { no: gruplar.length + 1, tema: k.alanlar.join(" · "), uyeler: [], ids: [] }; gruplar.push(g); }
       else g = gruplar[i];
       g.uyeler.push(k.ad);
     }
@@ -270,13 +270,16 @@ async function gecGelenler() {
 }
 
 /* ---- Grup kartları ---- */
+// Logodaki renkler; katılımcı sayfasıyla aynı sırada
+const RENK = [["#4698e1"], ["#e78136"], ["#5dca5f"], ["#7b503f"], ["#e83024"], ["#f8e24e", "#141414"]];
 function grupCiz() {
   const K = $("#kartlar"); K.innerHTML = "";
   if (durum.asama !== "gruplandi") return;
   (durum.gruplar || []).forEach(g => {
     const c = document.createElement("article"); c.className = "kart";
     c.innerHTML = '<div class="kh"><div class="no"></div><div><div class="tema"></div><div class="muted" style="font-size:13px"></div></div></div><ul></ul>';
-    c.querySelector(".no").textContent = g.no;
+    const no = c.querySelector(".no"); no.textContent = g.no;
+    const gr = RENK[(g.no - 1) % RENK.length]; no.style.background = gr[0]; no.style.color = gr[1] || "#fff";
     c.querySelector(".tema").textContent = g.tema;
     c.querySelector(".muted").textContent = g.uyeler.length + " kişi";
     const ul = c.querySelector("ul");
