@@ -161,7 +161,8 @@ $("#giris").addEventListener("submit", async e => {
 $("#cikis").onclick = () => signOut(auth);
 onAuthStateChanged(auth, async u => {
   dinle.forEach(f => f()); dinle = [];
-  const ok = u && u.email && u.email.toLowerCase() === A.yoneticiEposta.toLowerCase();
+  const liste = (A.yoneticiler || [A.yoneticiEposta]).map(e => String(e).toLowerCase().trim());
+  const ok = u && u.email && liste.includes(u.email.toLowerCase());
   $("#giris").hidden = !!ok; $("#panel").hidden = !ok; $("#hdr").hidden = !ok;
   if (u && !ok) { $("#giris-msg").textContent = "Bu hesap yönetici değil."; signOut(auth); return; }
   if (!ok) return;

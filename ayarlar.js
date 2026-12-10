@@ -16,8 +16,8 @@ const firebaseConfig = {
 window.AYAR = {
   firebase: firebaseConfig,
 
-  // 2) Firebase'de oluşturduğunuz yönetici e-postası (küçük harflerle)
-  yoneticiEposta: "sumeyra.yuce.46@gmail.com",
+  // 2) Yönetim paneline girebilecek e-postalar (küçük harf). Her biri Firebase > Authentication > Users'ta da olmalı.
+  yoneticiler: ["sumeyra.yuce.46@gmail.com", "halimekocakurt5@gmail.com"],
 
   // 3) İsterseniz değiştirin
   baslik: "Gençlik Meclisi Buluşması",
